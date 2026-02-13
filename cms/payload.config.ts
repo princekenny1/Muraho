@@ -93,10 +93,11 @@ export default buildConfig({
   // ── Cookie security — httpOnly + Secure in production ──────
   cookiePrefix: "mrw",
 
-  // ── CORS — restrict to known origins ──────────────────
+  // ── CORS — restrict to known origins ────────────────────
+  // Set APP_URL (or RUNPOD_APP_URL) for RunPod/production
   cors: [
-    process.env.APP_URL || "https://muraho.rw",
-    process.env.FRONTEND_URL || "https://muraho.rw",
+    process.env.APP_URL || process.env.RUNPOD_APP_URL || "https://muraho.rw",
+    process.env.FRONTEND_URL || process.env.APP_URL || process.env.RUNPOD_APP_URL || "https://muraho.rw",
     ...(process.env.NODE_ENV === "development"
       ? ["http://localhost:5173", "http://localhost:3000", "http://localhost:8080"]
       : []),
@@ -104,7 +105,7 @@ export default buildConfig({
 
   // ── CSRF protection ───────────────────────────────────
   csrf: [
-    process.env.APP_URL || "https://muraho.rw",
+    process.env.APP_URL || process.env.RUNPOD_APP_URL || "https://muraho.rw",
     ...(process.env.NODE_ENV === "development"
       ? ["http://localhost:5173", "http://localhost:3000"]
       : []),

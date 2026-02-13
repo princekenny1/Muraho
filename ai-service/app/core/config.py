@@ -1,6 +1,7 @@
 """
 Configuration — loaded from environment variables.
 Supports both Ollama (dev) and vLLM (production) backends.
+All defaults overridable via env — no hardcoded credentials.
 """
 
 from pydantic_settings import BaseSettings
@@ -13,9 +14,14 @@ class Settings(BaseSettings):
     DEBUG: bool = False
     LOG_LEVEL: str = "INFO"
 
-    # ── Network ──────────────────────────────────────────
-    ALLOWED_ORIGINS: list[str] = ["http://localhost:3000"]
+    # ── Network (bind 0.0.0.0 in Dockerfile) ─────────────
+    ALLOWED_ORIGINS: str = "http://localhost:3000"
     APP_SERVER_URL: str = "http://localhost:3000"
+
+    @property
+    def allowed_origins_list(self) -> list[str]:
+        """Parse comma-separated ALLOWED_ORIGINS for CORS."""
+        return [o.strip() for o in self.ALLOWED_ORIGINS.split(",") if o.strip()]
 
     # ── LLM Backend ──────────────────────────────────────
     # Supports "ollama" (dev) or "vllm" (production)
